@@ -1,0 +1,48 @@
+[okx]
+api_key = ""
+secret_key = ""
+passphrase = ""
+base_url = "https://www.okx.com"
+proxy = ""
+timeout_seconds = 15
+
+[market]
+instruments = ["BTC-USDT-SWAP", "ETH-USDT-SWAP", "SOL-USDT-SWAP"]
+bars = ["1m", "5m", "15m", "1H", "4H", "1D"]
+candle_limit = 300
+
+[trade]
+td_mode = "cross"          # cross / isolated / cash
+side = "buy"               # buy / sell
+ord_type = "market"        # market / limit / trigger / conditional
+size = "1"
+cost = ""
+price = ""
+leverage = "3"
+trigger_price = ""
+stop_loss_price = ""
+take_profit_price = ""
+taker_fee_rate = 0.0005
+slippage_rate = 0.0002
+reduce_only = false
+
+[data]
+root = "data"
+interval_seconds = 1
+
+[logs]
+root = "logs"
+level = "INFO"             # DEBUG / INFO / WARNING / ERROR / CRITICAL
+json = false               # true 时输出单行 JSON，便于日志平台采集
+
+[server]
+host = "127.0.0.1"
+port = 8000
+cors_origins = []          # 前后端分域时填写，例如 ["http://localhost:5173"]
+access_log = true
+admin_token = ""
+
+[strategy]
+version = "v3"             # v3 / trend_rider / v2 / legacy / reversal
+risk_per_trade = 0.005
+lot_size = 1.0

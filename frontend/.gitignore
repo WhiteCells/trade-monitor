@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+.npm-cache/
+
+# 构建产物
+dist/
+dist-ssr/
+
+# 测试与工具缓存
+coverage/
+.vite/
+*.tsbuildinfo
+
+# 本地环境变量
+.env
+.env.local
+.env.*.local
+
+# 日志与系统文件
+*.log
+.DS_Store

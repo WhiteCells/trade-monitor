@@ -1,0 +1,33 @@
+# 两个独立产物：
+#   api  -> 纯 Python API 镜像（端口来自 config/config.toml 的 [server] port）
+#   web  -> 静态前端镜像（nginx，8080），把 /api 反代到 api
+# 浏览器仍同源访问 /api/v1，与单容器版本的界面行为完全一致。
+#
+#   make docker       # 构建并启动两个容器
+#   make docker-down  # 停止
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trade-api:latest
+    restart: unless-stopped
+    # host 网络：进程直接按 [server] host/port 监听，没有端口映射。
+    network_mode: host
+    # 以宿主 UID/GID 运行，保证 bind mount 的 data/、logs/ 可写。
+    user: "1000:1000"
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    image: trade-web:latest
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - api

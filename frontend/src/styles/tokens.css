@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: the original flat dashboard palette. */
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-2: #1c2129;
+  --bg-deep: #0d1117;
+  --surface-3: #1f2630;
+  --surface-glass: #161b22;
+
+  /* Borders: one hairline colour plus a slightly brighter hover. */
+  --border: #21262d;
+  --border-strong: #30363d;
+  --border-accent: #30363d;
+
+  /* Text */
+  --text: #e6edf3;
+  --text-secondary: #c9d1d9;
+  --muted: #8b949e;
+  --faint: #6e7681;
+
+  /* Semantic colours */
+  --accent: #58a6ff;
+  --accent-strong: #388bfd;
+  --accent-deep: #1f6feb;
+  --accent-soft: rgba(88, 166, 255, 0.12);
+  --long: #3ddc97;
+  --long-soft: rgba(61, 220, 151, 0.12);
+  --short: #ff8f6b;
+  --short-soft: rgba(255, 143, 107, 0.12);
+  --warn: #e3b341;
+  --warn-soft: rgba(227, 179, 65, 0.12);
+  --danger: #ff6b6b;
+  --danger-soft: rgba(255, 107, 107, 0.12);
+
+  /* Geometry */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --shadow: none;
+  --shadow-glow: none;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+
+  --max-width: 1320px;
+  --page-pad: 22px;
+  --header-height: 52px;
+}

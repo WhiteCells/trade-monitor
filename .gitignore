@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv/
+
+# Local configuration and secrets
+config/config.toml
+config/*.local.toml
+config.toml
+
+# Runtime data
+data/
+data2/
+data3/
+reports/
+logs/
+history/
+history_multi/
+.scratch/
+.uv-cache/
+.pytest_cache/
+.ruff_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/.env
+frontend/.env.local
+.npm-cache/
