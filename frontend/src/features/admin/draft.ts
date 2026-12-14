@@ -73,8 +73,23 @@ export function sameDraft(a: Draft, b: Draft): boolean {
   const { instruments: aInstruments, bars: aBars, ...aFields } = a;
   const { instruments: bInstruments, bars: bBars, ...bFields } = b;
   return JSON.stringify(aFields) === JSON.stringify(bFields)
-    && sameSet(aInstruments, bInstruments)
+    // 合约顺序就是首页与行情列表的展示顺序，所以顺序变化也算改动；
+    // 周期由固定选项渲染，顺序无意义，仍按集合比较。
+    && sameOrder(aInstruments, bInstruments)
     && sameSet(aBars, bBars);
+}
+
+export function moved(list: string[], from: number, to: number): string[] {
+  if (from === to || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  if (item === undefined) return list;
+  next.splice(to, 0, item);
+  return next;
+}
+
+export function sameOrder(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((item, index) => item === b[index]);
 }
 
 export function toggled(list: string[], value: string): string[] {

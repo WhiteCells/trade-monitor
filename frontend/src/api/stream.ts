@@ -26,21 +26,20 @@ export function parseOverview(raw: string): MarketOverview {
  * 浏览器不再发轮询请求；断线时 EventSource 会自动重连（服务端带 retry 提示）。
  */
 export function useOverviewStream(): OverviewStream {
+  const supported = typeof EventSource !== "undefined";
   const [data, setData] = useState<MarketOverview>();
-  const [error, setError] = useState<Error>();
-  const [isFetching, setIsFetching] = useState(true);
+  // 不支持 SSE 的环境在首次渲染就给出错误，不必等 effect 里再 setState。
+  const [error, setError] = useState<Error | undefined>(
+    () => (supported ? undefined : new Error("当前浏览器不支持实时推送，请更换浏览器。")),
+  );
+  const [isFetching, setIsFetching] = useState(supported);
   const [attempt, setAttempt] = useState(0);
   const alive = useRef(true);
 
   useEffect(() => {
     alive.current = true;
-    if (typeof EventSource === "undefined") {
-      setError(new Error("当前浏览器不支持实时推送，请更换浏览器。"));
-      setIsFetching(false);
-      return;
-    }
+    if (!supported) return;
     const source = new EventSource(`${API_BASE_URL}/stream/overview`);
-    setIsFetching(true);
     source.onopen = () => {
       if (alive.current) setError(undefined);
     };
@@ -65,9 +64,12 @@ export function useOverviewStream(): OverviewStream {
       alive.current = false;
       source.close();
     };
-  }, [attempt]);
+  }, [attempt, supported]);
 
-  const refetch = useCallback(() => setAttempt((value) => value + 1), []);
+  const refetch = useCallback(() => {
+    if (supported) setIsFetching(true);
+    setAttempt((value) => value + 1);
+  }, [supported]);
 
   return {
     data,

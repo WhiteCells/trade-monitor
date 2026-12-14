@@ -108,7 +108,9 @@ def test_save_persists_hot_applies_and_validates(workspace):
         bad = client.put("/api/v1/admin/settings", headers=headers,
                          json={"market": {"bars": ["9m"]}})
         assert bad.status_code == 422
-        assert "9m" in bad.json()["detail"]
+        # FastAPI returns structured validation errors; the rejected value is
+        # inside the detail list rather than a single string.
+        assert "9m" in json.dumps(bad.json()["detail"])
         assert client.put("/api/v1/admin/settings", headers=headers,
                           json={"data": {"interval_seconds": 0}}).status_code == 422
         assert client.put("/api/v1/admin/settings", headers=headers,
@@ -204,6 +206,36 @@ def test_instrument_crud_is_saved_and_hot_applied(workspace):
     assert deleted["market"]["instruments"] == ["ETH-USDT-SWAP"]
     assert deleted["collector"]["instruments_list"] == ["ETH-USDT-SWAP"]
     assert read_runtime_overrides(override)["market"]["instruments"] == ["ETH-USDT-SWAP"]
+
+
+def test_instrument_reorder_is_saved_and_drives_display_order(workspace):
+    root, override = workspace
+    config = _config(root)
+    market = MarketService(config)
+    service = SettingsService(
+        config,
+        collector=CollectorManager(config, enabled=False),
+        market=market,
+        path=override,
+    )
+
+    created = service.update({
+        "market": {"instruments": ["BTC-USDT-SWAP", "ETH-USDT-SWAP"]},
+    }, service.config)
+    assert created["market"]["instruments"] == ["BTC-USDT-SWAP", "ETH-USDT-SWAP"]
+
+    reordered = service.update({
+        "market": {"instruments": ["ETH-USDT-SWAP", "BTC-USDT-SWAP"]},
+    }, service.config)
+    assert reordered["market"]["instruments"] == ["ETH-USDT-SWAP", "BTC-USDT-SWAP"]
+    assert reordered["collector"]["instruments_list"] == ["ETH-USDT-SWAP", "BTC-USDT-SWAP"]
+    assert read_runtime_overrides(override)["market"]["instruments"] == [
+        "ETH-USDT-SWAP", "BTC-USDT-SWAP",
+    ]
+    # The overview is what the dashboard renders, so it must follow the saved order.
+    assert [row["inst_id"] for row in market.overview()["instruments"]] == [
+        "ETH-USDT-SWAP", "BTC-USDT-SWAP",
+    ]
 
 
 @pytest.mark.parametrize("payload", [

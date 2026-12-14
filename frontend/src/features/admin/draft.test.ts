@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { draftFrom, sameSet, toggled } from "./draft";
+import { draftFrom, moved, sameDraft, sameOrder, sameSet, toggled } from "./draft";
 
 const settings = {
   market: { instruments: ["BTC-USDT-SWAP"], bars: ["1m", "1H"], candle_limit: 300 },
@@ -49,5 +49,31 @@ describe("后台草稿", () => {
   it("集合比较忽略顺序", () => {
     expect(sameSet(["1m", "5m"], ["5m", "1m"])).toBe(true);
     expect(sameSet(["1m"], ["1m", "5m"])).toBe(false);
+  });
+
+  it("合约顺序变化算改动，周期顺序不算", () => {
+    const two = {
+      ...settings,
+      market: { ...settings.market, instruments: ["BTC-USDT-SWAP", "ETH-USDT-SWAP"] },
+    };
+    const draft = draftFrom(two as never);
+    expect(sameDraft(draft, { ...draft, instruments: [...draft.instruments] })).toBe(true);
+    expect(sameDraft(draft, {
+      ...draft,
+      instruments: ["ETH-USDT-SWAP", "BTC-USDT-SWAP"],
+    })).toBe(false);
+    expect(sameDraft(draft, {
+      ...draft,
+      bars: ["1H", "1m"],
+    })).toBe(true);
+    expect(sameOrder(["a", "b"], ["a", "b"])).toBe(true);
+    expect(sameOrder(["a", "b"], ["b", "a"])).toBe(false);
+  });
+
+  it("相邻移动保持其余顺序", () => {
+    expect(moved(["a", "b", "c"], 0, 1)).toEqual(["b", "a", "c"]);
+    expect(moved(["a", "b", "c"], 2, 0)).toEqual(["c", "a", "b"]);
+    expect(moved(["a", "b"], 0, -1)).toEqual(["a", "b"]);
+    expect(moved(["a", "b"], 1, 2)).toEqual(["a", "b"]);
   });
 });

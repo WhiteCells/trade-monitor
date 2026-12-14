@@ -199,7 +199,9 @@ InstrumentId = Annotated[
         strip_whitespace=True,
         min_length=1,
         max_length=45,
-        pattern=r"^[A-Za-z0-9]{1,20}-[A-Za-z0-9]{1,20}-SWAP$",
+        # 服务层会把合约 ID 统一转成大写，这里接受小写输入（含 -swap 后缀），
+        # 免得管理员手输小写时被 422 拒掉。
+        pattern=r"(?i)^[a-z0-9]{1,20}-[a-z0-9]{1,20}-swap$",
     ),
 ]
 BarId = Literal["1m", "3m", "5m", "15m", "30m", "1H", "2H", "4H", "6H", "12H",

@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Coins,
   Database,
+  GripVertical,
   Inbox,
   Search,
   SlidersHorizontal,
@@ -43,3 +44,4 @@ export const ChartIcon = icon(ChartCandlestick);
 export const InboxIcon = icon(Inbox);
 export const CoinsIcon = icon(Coins);
 export const SlidersIcon = icon(SlidersHorizontal);
+export const GripIcon = icon(GripVertical);
