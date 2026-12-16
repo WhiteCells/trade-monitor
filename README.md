@@ -193,17 +193,19 @@ make docker-down     # 停止
 | API 监听地址与端口 | `[server] host` / `port`；api 用 host 网络直接占用该端口 |
 | 前端端口 | `docker/nginx.conf`（8088） |
 | 后台口令 | `[server] admin_token` |
-| 容器 UID/GID | compose.yaml 的 `user: "1000:1000"`；`id -u` / `id -g` 不同时改这一行 |
+| 容器 UID/GID | compose.yaml 的 `user: "1000:1000"`；`id -u` / `id -g` 不同时改这一行，并同步 `make fix-perms APP_UID=<uid> APP_GID=<gid>` |
 
 改了配置或后端代码：`docker compose up -d --build api`；只改前端：`docker compose up -d --build web`；只改 TOML：`docker compose up -d --force-recreate api`。
 
-**排障：api 反复重启并报 `/app/logs is not writable by uid 1000`**
-说明 `data/` 或 `logs/` 的属主被改成了别的用户（例如用 root 跑过一次容器）。修复：
+**排障：api 反复重启并报 `/app/data is not writable by uid 1000`**
+说明 `data/` 或 `logs/` 的属主不是容器运行 UID 1000（例如以 root 执行过旧版 `make fix-perms`，目录变成了 `0:0`）。修复：
 
 ~~~bash
-make fix-perms     # 用 root 容器把两个目录的属主改回当前宿主用户
+make fix-perms     # 用 root 容器把两个目录改成 compose 使用的 1000:1000
 docker compose up -d api
 ~~~
+
+宿主机以 root 登录时不要直接把目录 chown 给 `0:0`；如果改过 compose 的 `user`，执行 `make fix-perms APP_UID=$(id -u) APP_GID=$(id -g)` 保持一致。
 
 如果要把前端放到别的域名或纯静态托管：构建时设置 `VITE_API_BASE_URL=https://api.example.com/api/v1`，并把该域名加进 `[server] cors_origins`；同源部署（默认）不需要 CORS。
 
