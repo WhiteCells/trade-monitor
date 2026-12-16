@@ -41,7 +41,7 @@
 
 ### [server]
 
-- host / port：监听地址与端口，容器里同样生效（host 网络，无端口映射）。
+- host / port：监听地址与端口。本地运行直接使用；compose 里通过 `trade serve --host 0.0.0.0` 让容器监听 bridge 网络，再映射到宿主机端口（web `8088:8088`，api `127.0.0.1:8001:8001`）。
 - admin_token 为后台保存口令，留空表示后台只读；建议 >= 12 位随机串。
 - admin_write 为 false 时彻底关闭写接口。
 - cors_origins 为空时不下发 CORS 头；前后端分域时才需要配置。

@@ -63,7 +63,9 @@ def test_compose_declares_no_variables():
     body = "\n".join(line for line in compose.splitlines() if not line.lstrip().startswith("#"))
     assert "${" not in body
     assert "env_file" not in body
-    assert "network_mode: host" in body
+    assert "network_mode: host" not in body
+    assert "8088:8088" in body
+    assert "127.0.0.1:8001:8001" in body
 
 
 def test_repository_has_no_env_file():

@@ -179,8 +179,8 @@ make docker-down     # 停止
 |---|---|---|
 | 后端 wheel / sdist | `make build-backend` | `uv build` 输出到 `dist/`，不含前端 |
 | 前端静态文件 | `make build-frontend` | 输出到 `frontend/dist/`，可放任意静态托管 |
-| `trade-api` 镜像 | `Dockerfile` | 只跑 API，监听 `[server] host/port`（当前 8001） |
-| `trade-web` 镜像 | `Dockerfile.web` | nginx 监听 8088，托管静态文件并反代 `/api`（SSE 已关闭缓冲） |
+| `trade-api` 镜像 | `Dockerfile` | 只跑 API，容器内监听 `0.0.0.0` + `[server] port`（当前 8001），映射到宿主 `127.0.0.1:8001` |
+| `trade-web` 镜像 | `Dockerfile.web` | nginx 监听 8088，托管静态文件并反代 `/api` 到 `api:8001`（SSE 已关闭缓冲），映射到宿主 `8088` |
 
 访问入口是 **http://127.0.0.1:8088**（前端），API 也可直连 8001；健康检查 `/api/v1/health` 两条路径都通。
 
@@ -190,8 +190,8 @@ make docker-down     # 停止
 
 | 项目 | 来源 |
 |---|---|
-| API 监听地址与端口 | `[server] host` / `port`；api 用 host 网络直接占用该端口 |
-| 前端端口 | `docker/nginx.conf`（8088） |
+| API 监听地址与端口 | `[server] port`（8001）；compose 用 `--host 0.0.0.0` 让容器可被 web 访问，并映射到宿主 `127.0.0.1:8001` |
+| 前端端口 | `docker/nginx.conf`（8088）；compose 映射 `8088:8088` |
 | 后台口令 | `[server] admin_token` |
 | 容器 UID/GID | compose.yaml 的 `user: "1000:1000"`；`id -u` / `id -g` 不同时改这一行，并同步 `make fix-perms APP_UID=<uid> APP_GID=<gid>` |
 
