@@ -13,7 +13,7 @@ function OverviewSkeleton() {
   return (
     <>
       <div className="metrics-grid" aria-hidden="true">
-        {Array.from({ length: 4 }, (_, index) => (
+        {Array.from({ length: 2 }, (_, index) => (
           <div className="metric-card" key={index}>
             <Skeleton width="45%" height="0.75rem" />
             <Skeleton width="60%" height="1.8rem" />
@@ -22,7 +22,14 @@ function OverviewSkeleton() {
         ))}
       </div>
       <section className="panel" aria-label="正在加载市场行情">
-        <TableSkeleton rows={7} columns={7} label="正在加载市场行情" />
+        <div className="panel-header" aria-hidden="true">
+          <div className="panel-heading">
+            <Skeleton width="110px" height="0.95rem" />
+            <Skeleton width="260px" height="0.75rem" />
+          </div>
+          <Skeleton width="64px" height="0.7rem" />
+        </div>
+        <TableSkeleton rows={7} columns={8} label="正在加载市场行情" />
       </section>
     </>
   );
@@ -67,7 +74,7 @@ export function OverviewPage() {
       {data ? (
         <>
           {isError ? (
-            <div className="inline-alert" role="alert">
+            <div className="inline-alert is-warn" role="alert">
               自动刷新失败，当前展示上一次成功获取的数据。
             </div>
           ) : null}
@@ -89,7 +96,7 @@ export function OverviewPage() {
 
           <Panel
             title="市场快照"
-            description="点击任意行查看 K 线、多周期指标与突破距离。"
+            description="点击任意行查看 K 线、多周期指标与行情摘要。"
             actions={
               <span className="panel-count">
                 {formatInteger(data.instruments.length)} 个标的

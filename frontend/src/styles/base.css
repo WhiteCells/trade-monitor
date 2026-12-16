@@ -87,3 +87,7 @@ code, .mono, .num {
 }
 
 .text-muted { color: var(--muted); }
+.text-long { color: var(--long); }
+.text-short { color: var(--short); }
+.text-warn { color: var(--warn); }
+.text-danger { color: var(--danger); }

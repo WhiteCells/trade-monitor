@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 
-import { API_BASE_URL } from "../api/client";
 import { cx } from "../lib/cx";
 import { ConnectionStatus } from "./ConnectionStatus";
 import {
@@ -34,6 +33,12 @@ export function AppLayout({ children }: AppLayoutProps) {
       <header className="site-header">
         <div className="header-inner">
           <Link className="brand" to="/" aria-label="行情台首页">
+            <img
+              className="brand-mark"
+              src="/trade.svg"
+              alt=""
+              aria-hidden="true"
+            />
             <span className="brand-text">
               <strong>行情台</strong>
             </span>
@@ -65,18 +70,6 @@ export function AppLayout({ children }: AppLayoutProps) {
       <main id="main-content" className="main-content" tabIndex={-1}>
         <div className="container">{children}</div>
       </main>
-
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <div className="footer-brand">
-            <span>行情台 · 只读行情研究平台</span>
-          </div>
-          <p className="footer-note">数据仅供研究参考，不构成任何投资建议。</p>
-          <p className="footer-api">
-            API <code>{API_BASE_URL}</code>
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

@@ -181,7 +181,10 @@ def create_app(
         except ValueError:
             return JSONResponse(status_code=404, content={"detail": "not found"})
         if full_path and candidate.is_file():
-            return FileResponse(candidate)
+            # 入口 HTML 必须始终协商缓存；否则用户刷新后仍可能拿到旧页面，
+            # 继续加载旧的 hashed 资源（表现为旧 UI 框架残留）。
+            headers = {"Cache-Control": "no-cache"} if candidate.suffix.lower() == ".html" else None
+            return FileResponse(candidate, headers=headers)
         return FileResponse(index, headers={"Cache-Control": "no-cache"})
 
     logger.info("static frontend: %s (%s)", dist, "present" if (dist / "index.html").is_file() else "not built")

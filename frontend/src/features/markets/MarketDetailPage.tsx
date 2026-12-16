@@ -154,60 +154,55 @@ export function MarketDetailPage() {
       </div>
 
       {summary?.stale ? (
-        <div className="inline-alert" role="alert">
+        <div className="inline-alert is-warn" role="alert">
           该标的数据已超过新鲜度阈值，展示的价格与指标可能滞后。
         </div>
       ) : null}
 
-      <div className="detail-grid">
-        <div className="detail-main">
-          <Panel
-            title="K 线图"
-            description={`${barLabel(bar)} · 最近 ${CANDLE_LIMIT} 根 · 点击右上方切换周期`}
-            actions={
-              <div className="bar-switch" role="group" aria-label="K 线周期">
-                {CHART_BARS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    className={cx("bar-button", bar === item && "is-active")}
-                    aria-pressed={bar === item}
-                    onClick={() => selectBar(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            }
-            className="chart-panel"
-          >
-            {candles.isPending ? (
-              <div className="chart-loading" aria-label="正在加载 K 线">
-                <Skeleton width="100%" height="26rem" />
-              </div>
-            ) : candles.isError && !candles.data ? (
-              <ErrorState
-                title="K 线加载失败"
-                error={candles.error}
-                onRetry={() => void candles.refetch()}
-                compact
-              />
-            ) : (
-              <CandleChart
-                candles={candles.data?.candles ?? []}
-                instId={instId}
-                bar={bar}
-              />
-            )}
-            {candles.isError && candles.data ? (
-              <p className="inline-alert" role="alert">
-                K 线刷新失败，当前展示上一次成功获取的数据。
-              </p>
-            ) : null}
-          </Panel>
-        </div>
-
-      </div>
+      <Panel
+        title="K 线图"
+        description={`${barLabel(bar)} · 最近 ${CANDLE_LIMIT} 根 · 点击右上方切换周期`}
+        actions={
+          <div className="bar-switch" role="group" aria-label="K 线周期">
+            {CHART_BARS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={cx("bar-button", bar === item && "is-active")}
+                aria-pressed={bar === item}
+                onClick={() => selectBar(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        }
+        className="chart-panel"
+      >
+        {candles.isPending ? (
+          <div className="chart-loading" aria-label="正在加载 K 线">
+            <Skeleton width="100%" height="26rem" />
+          </div>
+        ) : candles.isError && !candles.data ? (
+          <ErrorState
+            title="K 线加载失败"
+            error={candles.error}
+            onRetry={() => void candles.refetch()}
+            compact
+          />
+        ) : (
+          <CandleChart
+            candles={candles.data?.candles ?? []}
+            instId={instId}
+            bar={bar}
+          />
+        )}
+        {candles.isError && candles.data ? (
+          <p className="inline-alert is-warn" role="alert">
+            K 线刷新失败，当前展示上一次成功获取的数据。
+          </p>
+        ) : null}
+      </Panel>
 
       <Panel
         title="多周期指标"
@@ -222,7 +217,7 @@ export function MarketDetailPage() {
         flush
       >
         {features.isPending ? (
-          <TableSkeleton rows={9} columns={9} label="正在加载多周期指标" />
+          <TableSkeleton rows={9} columns={11} label="正在加载多周期指标" />
         ) : features.isError && !features.data ? (
           <ErrorState
             title="多周期指标加载失败"
@@ -233,7 +228,7 @@ export function MarketDetailPage() {
         ) : (
           <>
             {features.isError ? (
-              <p className="inline-alert" role="alert">
+              <p className="inline-alert is-warn" role="alert">
                 指标刷新失败，当前展示上一次成功获取的数据。
               </p>
             ) : null}

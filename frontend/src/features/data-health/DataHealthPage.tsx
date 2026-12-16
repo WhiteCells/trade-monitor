@@ -75,6 +75,13 @@ export function DataHealthPage() {
             ))}
           </div>
           <section className="panel" aria-label="正在加载数据健康">
+            <div className="panel-header" aria-hidden="true">
+              <div className="panel-heading">
+                <Skeleton width="120px" height="0.95rem" />
+                <Skeleton width="300px" height="0.75rem" />
+              </div>
+              <Skeleton width="56px" height="0.7rem" />
+            </div>
             <TableSkeleton rows={8} columns={7} label="正在巡检数据" />
           </section>
         </>
@@ -92,7 +99,7 @@ export function DataHealthPage() {
       {data ? (
         <>
           {isError ? (
-            <div className="inline-alert" role="alert">
+            <div className="inline-alert is-warn" role="alert">
               巡检刷新失败，当前展示上一次成功获取的结果。
             </div>
           ) : null}

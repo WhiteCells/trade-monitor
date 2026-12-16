@@ -42,18 +42,21 @@ function ScrollToTop() {
 function RouteFallback() {
   return (
     <div className="page route-loading" role="status" aria-label="正在加载页面">
-      <Skeleton width="min(320px, 60%)" height="2.2rem" />
-      <Skeleton width="min(480px, 80%)" height="0.85rem" />
-      <div className="metrics-grid" aria-hidden="true">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div className="metric-card" key={index}>
-            <Skeleton width="45%" height="0.7rem" />
-            <Skeleton width="60%" height="1.8rem" />
-          </div>
-        ))}
-      </div>
+      <header className="page-header" aria-hidden="true">
+        <div className="page-header-copy">
+          <Skeleton width="120px" height="0.7rem" />
+          <Skeleton width="min(280px, 60%)" height="1.9rem" />
+          <Skeleton width="min(420px, 80%)" height="0.85rem" />
+        </div>
+      </header>
       <section className="panel" aria-label="正在加载页面内容">
-        <TableSkeleton rows={5} columns={6} label="正在加载页面内容" />
+        <div className="panel-header" aria-hidden="true">
+          <div className="panel-heading">
+            <Skeleton width="110px" height="0.95rem" />
+            <Skeleton width="240px" height="0.75rem" />
+          </div>
+        </div>
+        <TableSkeleton rows={6} columns={6} label="正在加载页面内容" />
       </section>
     </div>
   );

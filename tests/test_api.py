@@ -141,6 +141,15 @@ def test_spa_fallback_and_api_404(client: TestClient):
     assert "immutable" in asset.headers["Cache-Control"]
 
 
+def test_entry_html_never_uses_stale_cache(client: TestClient):
+    # /index.html 以前会绕过 fallback 分支而没有 Cache-Control，刷新后可能
+    # 命中旧入口页，继续加载旧资源。入口 HTML 的所有路径都必须协商缓存。
+    for path in ("/", "/index.html", "/markets/BTC-USDT-SWAP"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "no-cache"
+
+
 def test_openapi_documents_the_contract(client: TestClient):
     schema = client.get("/openapi.json").json()
     assert "/api/v1/market/overview" in schema["paths"]

@@ -6,7 +6,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { ErrorState } from "../../components/ErrorState";
 import { PageHeader } from "../../components/PageHeader";
 import { Panel } from "../../components/Panel";
-import { TableSkeleton } from "../../components/Skeleton";
+import { Skeleton, TableSkeleton } from "../../components/Skeleton";
 import { TableScroll } from "../../components/TableScroll";
 import { usePageTitle } from "../../hooks/usePageTitle";
 
@@ -144,6 +144,12 @@ export function C2CPage() {
         <div className="c2c-grid" aria-label="正在加载 C2C 报价">
           {[0, 1].map((index) => (
             <section className="panel" key={index}>
+              <div className="panel-header" aria-hidden="true">
+                <div className="panel-heading">
+                  <Skeleton width="86px" height="0.95rem" />
+                  <Skeleton width="220px" height="0.75rem" />
+                </div>
+              </div>
               <TableSkeleton rows={8} columns={6} label="正在加载 C2C 报价" />
             </section>
           ))}
@@ -158,7 +164,7 @@ export function C2CPage() {
       {data ? (
         <>
           {isError ? (
-            <div className="inline-alert" role="alert">
+            <div className="inline-alert is-warn" role="alert">
               自动刷新失败，当前展示上一次成功获取的报价。
             </div>
           ) : null}

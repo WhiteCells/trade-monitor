@@ -33,6 +33,13 @@
 
 .brand:hover { text-decoration: none; }
 
+.brand-mark {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;
@@ -101,40 +108,7 @@
   padding: 0 var(--page-pad);
 }
 
-.site-footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  align-items: center;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 12px var(--page-pad);
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-secondary);
-}
-
-.footer-note { color: var(--faint); }
-
-.footer-api {
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
 .route-loading {
-  padding: 60px 0;
-  text-align: center;
   color: var(--muted);
 }
 

@@ -171,7 +171,7 @@ export function AdminPage() {
           <CollectorStatusBar collector={settings.data.collector} />
 
           {!settings.data.write_enabled ? (
-            <div className="inline-alert" role="alert">服务端未开启设置保存权限，当前只能查看。</div>
+            <div className="inline-alert is-warn" role="alert">服务端未开启设置保存权限，当前只能查看。</div>
           ) : null}
           {message ? (
             <div className={cx("inline-alert", message.tone === "error" && "is-danger")} role="status">

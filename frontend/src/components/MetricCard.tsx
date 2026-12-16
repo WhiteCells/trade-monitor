@@ -16,7 +16,7 @@ export function MetricCard({
   tone = "default",
 }: MetricCardProps) {
   return (
-    <article className={cx("metric-card", `metric-${tone}`)}>
+    <article className={cx("metric-card", `tone-${tone}`)}>
       <span className="metric-label">{label}</span>
       <strong className="metric-value">{value}</strong>
       {hint ? <span className="metric-hint">{hint}</span> : null}

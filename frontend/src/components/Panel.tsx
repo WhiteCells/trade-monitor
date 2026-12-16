@@ -23,7 +23,7 @@ export function Panel({
 }: PanelProps) {
   const titleId = useId();
   return (
-    <section className={cx("panel", className)} aria-labelledby={titleId}>
+    <section className={cx("panel", flush && "flush", className)} aria-labelledby={titleId}>
       <header className="panel-header">
         <div className="panel-heading">
           <h2 id={titleId}>{title}</h2>
@@ -31,7 +31,7 @@ export function Panel({
         </div>
         {actions ? <div className="panel-actions">{actions}</div> : null}
       </header>
-      <div className={cx("panel-body", flush && "panel-body-flush", bodyClassName)}>
+      <div className={cx("panel-body", bodyClassName)}>
         {children}
       </div>
     </section>

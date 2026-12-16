@@ -70,7 +70,7 @@ export function MarketsListPage() {
         </div>
 
         {isPending ? (
-          <TableSkeleton rows={8} columns={7} label="正在加载行情列表" />
+          <TableSkeleton rows={8} columns={8} label="正在加载行情列表" />
         ) : filtered.length === 0 ? (
           query ? (
             <EmptyState
