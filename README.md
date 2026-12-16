@@ -56,7 +56,6 @@ api_key = ""
 secret_key = ""
 passphrase = ""
 base_url = "https://www.okx.com"
-proxy = ""                 # 空=跟随系统代理；none=直连；URL=固定代理
 
 [market]
 instruments = ["BTC-USDT-SWAP", "ETH-USDT-SWAP"]
@@ -138,7 +137,7 @@ admin_token = "换成你自己的随机串"
 
 改完后执行 `docker compose up -d --force-recreate`（改代码时用 `make docker`），容器会读到新口令。令牌只在 TOML 里维护，不存在需要同步的第二份文件。留空则后台只读（`server.admin_write = false` 可彻底关闭写接口）。
 
-设置会保存在后端运行状态中，采集器立即热更新并在服务重启后恢复。后台只允许修改市场、采集、交易预设与策略风险白名单字段。密钥、交易所连接、代理、日志、服务监听、容器配置和本地文件位置不在后台页面返回或编辑。后台保存只写入 data/runtime.toml，其优先级高于 config.toml 里的默认值；删除该文件即回到 TOML 原始配置。
+设置会保存在后端运行状态中，采集器立即热更新并在服务重启后恢复。后台只允许修改市场、采集、交易预设与策略风险白名单字段。密钥、交易所连接、日志、服务监听、容器配置和本地文件位置不在后台页面返回或编辑。后台保存只写入 data/runtime.toml，其优先级高于 config.toml 里的默认值；删除该文件即回到 TOML 原始配置。
 
 对应接口：`GET /api/v1/admin/settings`、`PUT /api/v1/admin/settings`（Bearer Token）。
 
@@ -193,7 +192,6 @@ make docker-down     # 停止
 |---|---|
 | API 监听地址与端口 | `[server] host` / `port`；api 用 host 网络直接占用该端口 |
 | 前端端口 | `docker/nginx.conf`（8088） |
-| 代理 | `[okx] proxy`（host 网络下 127.0.0.1 就是宿主机） |
 | 后台口令 | `[server] admin_token` |
 | 容器 UID/GID | compose.yaml 的 `user: "1000:1000"`；`id -u` / `id -g` 不同时改这一行 |
 
@@ -208,8 +206,6 @@ docker compose up -d api
 ~~~
 
 如果要把前端放到别的域名或纯静态托管：构建时设置 `VITE_API_BASE_URL=https://api.example.com/api/v1`，并把该域名加进 `[server] cors_origins`；同源部署（默认）不需要 CORS。
-
-容器启动时会清空继承来的 HTTP(S)_PROXY（容器里的 127.0.0.1 指向容器自身），代理只在 TOML 里配置。HTTP 客户端会在启动和每次连接失败后探测代理：不可达时自动改用 host.docker.internal、docker0 网关或直连，并以 transport: 前缀记录切换原因。
 
 配置自检（读取的就是即将加载的那份 TOML）：
 

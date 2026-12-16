@@ -3,7 +3,6 @@ api_key = ""
 secret_key = ""
 passphrase = ""
 base_url = "https://www.okx.com"
-proxy = ""
 timeout_seconds = 15
 
 [market]

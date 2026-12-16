@@ -9,12 +9,11 @@
 | 项目 | 内容 |
 | --- | --- |
 | API 根地址 | `https://www.okx.com` |
-| 本项目代理 | 写在 `[okx] proxy`（容器内用宿主机局域网地址） |
 | API 版本 | v5 |
 | 公共行情接口 | 不需要鉴权 |
 | 账户和交易接口 | 需要 API Key、Secret Key、Passphrase |
 
-本项目使用 Python 标准库发送 HTTP 请求。代码里没有内置默认代理，优先级为：`[okx] proxy` / `OKX_PROXY` 填 URL → 用该代理；填 `none`（或 `direct`/`off`）→ 强制直连；留空 → 不安装 `ProxyHandler`，由 urllib 按标准行为读取系统 `HTTP_PROXY`/`HTTPS_PROXY`，两者都没有则直连。配置示例见 [`config/config.example.toml`](../config/config.example.toml)。
+本项目使用 Python 标准库发送 HTTP 请求，不提供代理配置。配置示例见 [`config/config.example.toml`](../config/config.example.toml)。
 
 ## 1.1 产品 ID（`instId`）
 
@@ -656,4 +655,3 @@ data/
 | 逐笔成交 | `GET /api/v5/market/trades` |
 
 VWAP 和 Volume Profile 使用接口返回的 K 线窗口，不等同于从 UTC 日开盘或逐笔成交构建的精确盘口分布。Volume Profile 按每根 K 线的典型价对成交额分桶，因此是近似值。CVD 是从采集启动时接口返回的最近成交批次开始累计；之后按 `tradeId` 去重，进程重启后从本地状态继续。若采集间隔内新增逐笔超过接口返回上限，CVD 可能漏记；需要完整逐笔历史时应接 WebSocket 并做断线补偿。接口单独失败时错误会写入 `collection_errors/`，其他公开行情仍继续采集。
-

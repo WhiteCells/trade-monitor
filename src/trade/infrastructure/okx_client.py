@@ -1,4 +1,4 @@
-"""Small synchronous OKX v5 REST client with optional HTTP proxy support."""
+"""Small synchronous OKX v5 REST client."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from urllib.parse import urlencode
 from urllib.request import Request
 
 from trade.infrastructure.config import OkxConfig
-from trade.infrastructure.transport import Transport
+from trade.infrastructure.http import OPENER
 
 
 class OkxApiError(RuntimeError):
@@ -36,19 +36,14 @@ def _first_row(result: Mapping[str, Any]) -> dict[str, Any]:
 
 
 class OkxClient:
-    def __init__(self, config: OkxConfig, *, transport: Transport | None = None):
+    def __init__(self, config: OkxConfig):
         self.config = config
-        # Proxy rules live in Transport: a configured URL is used while it
-        # answers, "none/direct/off" forces a direct connection, and an empty
-        # value leaves discovery to urllib (HTTP_PROXY / HTTPS_PROXY).
-        self.transport = transport or Transport(config.proxy)
-        # May be replaced (tests, custom openers); otherwise the transport
-        # decides between the configured proxy, discovery and direct access.
+        # May be replaced in tests; otherwise reuse the shared opener.
         self._opener_override = None
 
     @property
     def _opener(self):
-        return self._opener_override or self.transport.opener()
+        return self._opener_override or OPENER
 
     @_opener.setter
     def _opener(self, opener) -> None:
@@ -90,7 +85,6 @@ class OkxClient:
                 message += f": {detail}"
             raise OkxApiError(message, retryable=exc.code == 429 or exc.code >= 500) from exc
         except (URLError, TimeoutError, ConnectionError, IncompleteRead, json.JSONDecodeError, UnicodeDecodeError) as exc:
-            self.transport.mark_failure()
             raise OkxApiError(f"request {method} {path} failed: {exc}", retryable=True) from exc
         if not isinstance(result, dict):
             raise OkxApiError(f"invalid JSON response for {method} {path}", retryable=True)

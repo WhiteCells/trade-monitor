@@ -48,7 +48,7 @@ class Opener:
 
 
 def client_for(data=None, *, payload=None):
-    client = C2CClient(OkxConfig(proxy="", api_key="unused", secret_key="unused", passphrase="unused"))
+    client = C2CClient(OkxConfig(api_key="unused", secret_key="unused", passphrase="unused"))
     client._opener = Opener(payload if payload is not None else {"code": 0, "data": data})
     return client
 
@@ -144,7 +144,7 @@ class C2CCliTests(unittest.TestCase):
         with patch("trade.infrastructure.c2c.C2CClient.snapshot", side_effect=[C2CError("offline"), snapshot]), \
                 patch("trade.interfaces.cli.commands.c2c.time.sleep", side_effect=[None, KeyboardInterrupt]) as sleep, \
                 contextlib.redirect_stdout(io.StringIO()) as stdout, contextlib.redirect_stderr(io.StringIO()) as stderr:
-            self.assertEqual(run(args, OkxConfig(proxy="")), 0)
+            self.assertEqual(run(args, OkxConfig()), 0)
         self.assertEqual(len(stdout.getvalue().splitlines()), 1)
         self.assertIn("offline", stderr.getvalue())
         self.assertEqual(sleep.call_args_list[0].args, (2.0,))
@@ -153,7 +153,7 @@ class C2CCliTests(unittest.TestCase):
         args = build_parser().parse_args(["c2c", "--once", "--json"])
         with patch("trade.infrastructure.c2c.C2CClient.snapshot", side_effect=C2CError("offline")), \
                 contextlib.redirect_stdout(io.StringIO()) as stdout, contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(run(args, OkxConfig(proxy="")), 1)
+            self.assertEqual(run(args, OkxConfig()), 1)
         self.assertEqual(stdout.getvalue(), "")
 
 

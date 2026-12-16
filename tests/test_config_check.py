@@ -15,7 +15,7 @@ from trade.interfaces.cli.check import effective_config_path, verify
 
 def _raw(**overrides):
     base = {
-        "okx": {"api_key": "k", "secret_key": "s", "passphrase": "p", "proxy": ""},
+        "okx": {"api_key": "k", "secret_key": "s", "passphrase": "p"},
         "server": {"admin_token": "trade-admin-2026"},
     }
     for section, values in overrides.items():
@@ -24,18 +24,18 @@ def _raw(**overrides):
 
 
 def test_verify_reports_missing_secrets_and_token():
-    problems = verify({"okx": {}, "server": {}}, check_proxy=False)
+    problems = verify({"okx": {}, "server": {}})
     text = "\n".join(problems)
     assert "okx.api_key" in text
     assert "admin_token" in text
 
 
 def test_verify_accepts_complete_config_without_probing():
-    assert verify(_raw(), check_proxy=False) == []
+    assert verify(_raw()) == []
 
 
 def test_verify_flags_a_short_admin_token():
-    problems = verify(_raw(server={"admin_token": "short"}), check_proxy=False)
+    problems = verify(_raw(server={"admin_token": "short"}))
     assert "太短" in "\n".join(problems)
 
 
@@ -53,8 +53,7 @@ def test_example_config_parses_and_has_no_docker_section():
         return
     config = AppConfig.from_file(example, with_overrides=False)
     assert config.server.admin_token == ""
-    # The example must not ship a hard-coded proxy.
-    assert config.okx.proxy == ""
+    assert not hasattr(config.okx, "proxy")
     assert not hasattr(config, "docker")
 
 

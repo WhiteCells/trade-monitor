@@ -7,7 +7,6 @@ import json
 import math
 import sys
 import time
-from dataclasses import replace
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -78,7 +77,6 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--once", action="store_true", help="只查询一次")
     parser.add_argument("--json", action="store_true", help="每次快照输出一行 JSON，便于管道处理")
     parser.add_argument("--output", type=Path, help="同时追加快照到 JSONL 文件")
-    parser.add_argument("--proxy", default=None, help="覆盖 OKX_PROXY/配置中的代理；传空字符串表示直连")
 
 
 def print_snapshot(snapshot: dict) -> None:
@@ -105,8 +103,6 @@ def command(args: argparse.Namespace, config: AppConfig) -> int:
 
 
 def run(args: argparse.Namespace, config: OkxConfig) -> int:
-    if args.proxy is not None:
-        config = replace(config, proxy=args.proxy)
     client = C2CClient(config)
     failures = 0
     try:

@@ -211,9 +211,9 @@ class FeatureCollector:
         # keeps the loop responsive; queue order guarantees every timeframe is
         # reached eventually.
         self.max_requests_per_cycle = max(1, max_requests_per_cycle)
-        # Requests are HTTP round trips through the proxy (~0.4s each), so a
-        # sequential cycle cannot keep up with a 1s interval. Fetching runs in
-        # parallel waves; storage stays on the collector thread.
+        # Requests are HTTP round trips (~0.4s each), so a sequential cycle
+        # cannot keep up with a 1s interval. Fetching runs in parallel waves;
+        # storage stays on the collector thread.
         self.max_parallel = max(1, max_parallel)
         self.cycle_budget_seconds = max(2.0, float(cycle_budget_seconds))
         self._sleep = sleep
@@ -500,8 +500,8 @@ class FeatureCollector:
             -> tuple[list[dict[str, Any]] | None, Exception | None, float]:
         """Fetch one (instrument, timeframe), retrying transient failures.
 
-        A proxy hiccup must not leave a bar uncollected for a whole cycle, so
-        retryable errors are retried with a short backoff. The outcome is
+        A network hiccup must not leave a bar uncollected for a whole cycle,
+        so retryable errors are retried with a short backoff. The outcome is
         reported back; bookkeeping happens on the collector thread.
         """
         attempts = max(1, self.max_retries)

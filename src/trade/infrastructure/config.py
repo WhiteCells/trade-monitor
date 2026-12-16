@@ -240,9 +240,6 @@ class OkxConfig:
     secret_key: str = ""
     passphrase: str = ""
     base_url: str = "https://www.okx.com"
-    # Empty keeps urllib's environment proxy discovery. "none" forces a direct
-    # connection; a URL pins both HTTP and HTTPS to that proxy.
-    proxy: str = ""
     timeout_seconds: float = 15.0
 
     def __post_init__(self) -> None:
@@ -456,7 +453,6 @@ class AppConfig:
                     secret_key=str(_or_default(okx.get("secret_key"), "")),
                     passphrase=str(_or_default(okx.get("passphrase"), "")),
                     base_url=str(_or_default(okx.get("base_url"), defaults_okx.base_url)),
-                    proxy=str(_or_default(okx.get("proxy"), defaults_okx.proxy) or ""),
                     timeout_seconds=float(_or_default(
                         okx.get("timeout_seconds"), defaults_okx.timeout_seconds
                     )),

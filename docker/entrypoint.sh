@@ -25,13 +25,6 @@ copy_runtime_config() {
 
 copy_runtime_config
 
-# A host shell often exports HTTP(S)_PROXY=127.0.0.1:<port>. Inside a container
-# that address is the container itself, so inherited proxy variables make every
-# outbound call hang. They are cleared unconditionally; the proxy is configured
-# in [okx] proxy in config/config.toml.
-unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
-export NO_PROXY="localhost,127.0.0.1"
-
 if [ "$(id -u)" -eq 0 ]; then
     for directory in /app/data /app/logs; do
         mkdir -p "$directory"

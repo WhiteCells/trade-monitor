@@ -39,7 +39,8 @@ infrastructure 可以被 application 调用，但 domain 不允许反向依赖�
 ### infrastructure
 
 - config.py：类型化配置、TOML 路径发现、校验、脱敏（不读环境变量）。
-- okx_client.py：OKX v5 REST、签名、代理、重试语义。
+- okx_client.py：OKX v5 REST、签名与重试语义。
+- http.py：共享 HTTP opener。
 - storage.py：JSONL 追加写、原子替换、旧格式兼容。
 - history.py：历史行情分页、续传、完整性清单。
 - logging.py：控制台 + 轮转文件 + 可选 JSON 日志。

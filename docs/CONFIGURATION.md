@@ -16,12 +16,6 @@
 ### [okx]
 
 - base_url 必须是 http(s) URL。
-- proxy 留空跟随系统 HTTP(S)_PROXY；none/direct/off 强制直连；URL 固定代理。
-- 容器使用 host 网络，与宿主机共享网络栈，所以 `127.0.0.1` 就是宿主机，可直接写
-  `proxy = "http://127.0.0.1:7890"`。容器入口会清空继承来的 HTTP(S)_PROXY 变量，
-  代理只在 TOML 里配置。
-- 代理不可达时 Transport 会自动尝试 host.docker.internal、docker0 网关或直连，
-  日志以 transport: 前缀记录切换。
 - timeout_seconds 必须为正。
 - 三项凭据齐全时 configured 为 true；公开行情不要求凭据。
 
@@ -69,17 +63,16 @@ config/ 在容器里以只读方式挂载。删除该文件即可回到 TOML 的
 
 - config/config.toml 已在 .gitignore 中，权限建议 600。
 - 部署时挂载 config/ 即可（compose 默认只读挂载），不要烘进镜像。
-- API /api/v1/config 不返回连接凭据、代理、日志设置、服务器设置或文件位置。账户权益仅返回已配置状态，日志不会记录凭据。
+- API /api/v1/config 不返回连接凭据、日志设置、服务器设置或文件位置。账户权益仅返回已配置状态，日志不会记录凭据。
 - 如果曾经把密钥写入仓库或截图，请在 OKX 控制台轮换。
 
 ## 配置检查
 
 ~~~bash
 uv run trade-check            # 或 make check
-uv run trade-check --skip-proxy   # 不探测代理连通性
 ~~~
 
-检查同样的文件、同样的解析路径：凭据是否齐全、admin_token 是否过短、代理是否可达。
+检查同样的文件、同样的解析路径：凭据是否齐全、admin_token 是否过短。
 需要看解析后的完整配置（已脱敏）时：
 
 ~~~bash

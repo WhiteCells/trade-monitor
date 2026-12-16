@@ -49,14 +49,14 @@ class ErrorOpener:
 class OkxClientTests(unittest.TestCase):
     def test_request_signs_authenticated_calls_without_demo_header(self):
         opener = Opener()
-        client = OkxClient(OkxConfig(api_key="a", secret_key="b", passphrase="p", proxy=""))
+        client = OkxClient(OkxConfig(api_key="a", secret_key="b", passphrase="p"))
         client._opener = opener
         client.request("GET", "/api/v5/account/balance", authenticated=True)
         self.assertNotIn("X-simulated-trading", opener.request.headers)
         self.assertIn("Ok-access-sign", opener.request.headers)
 
     def test_http_error_includes_response_body(self):
-        client = OkxClient(OkxConfig(api_key="a", secret_key="b", passphrase="p", proxy=""))
+        client = OkxClient(OkxConfig(api_key="a", secret_key="b", passphrase="p"))
         client._opener = ErrorOpener()
         with self.assertRaisesRegex(OkxApiError, '"code":"50113"'):
             client.request("GET", "/api/v5/account/balance", authenticated=True)
@@ -66,7 +66,7 @@ class OkxClientTests(unittest.TestCase):
             {"instId": "ZEC-USDT-SWAP", "tradeId": "12", "px": "11.5", "sz": "2", "side": "buy", "ts": "2000"},
             {"instId": "ZEC-USDT-SWAP", "tradeId": "11", "px": "11", "sz": "3", "side": "sell", "ts": "1000"},
         ]})
-        client = OkxClient(OkxConfig(proxy=""))
+        client = OkxClient(OkxConfig())
         client._opener = opener
         rows = client.recent_trades("ZEC-USDT-SWAP")
         self.assertEqual([row["trade_id"] for row in rows], ["11", "12"])
@@ -75,7 +75,7 @@ class OkxClientTests(unittest.TestCase):
 
     def test_liquidation_query_uses_swap_family(self):
         opener = PayloadOpener({"code": "0", "data": []})
-        client = OkxClient(OkxConfig(proxy=""))
+        client = OkxClient(OkxConfig())
         client._opener = opener
         client.liquidation_orders("ZEC-USDT-SWAP")
         self.assertIn("instFamily=ZEC-USDT", opener.request.full_url)
@@ -83,7 +83,7 @@ class OkxClientTests(unittest.TestCase):
     def test_rate_limit_and_service_errors_are_retryable(self):
         for code in ("50011", "50013", "50004"):
             with self.subTest(code=code):
-                client = OkxClient(OkxConfig(proxy=""))
+                client = OkxClient(OkxConfig())
                 client._opener = PayloadOpener({"code": code, "msg": "try later"})
                 with self.assertRaises(OkxApiError) as raised:
                     client.request("GET", "/api/v5/market/history-candles")
@@ -98,7 +98,7 @@ class OkxClientTests(unittest.TestCase):
             (TimeoutError("timed out"), True),
         ):
             with self.subTest(error=error):
-                client = OkxClient(OkxConfig(proxy=""))
+                client = OkxClient(OkxConfig())
                 client._opener = Mock()
                 client._opener.open.side_effect = error
                 with self.assertRaises(OkxApiError) as raised:

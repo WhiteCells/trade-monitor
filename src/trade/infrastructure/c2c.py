@@ -11,8 +11,8 @@ from urllib.parse import urlencode
 from urllib.request import Request
 
 from trade.infrastructure.config import OkxConfig
+from trade.infrastructure.http import OPENER
 from trade.infrastructure.storage import utc_now
-from trade.infrastructure.transport import Transport
 
 
 class C2CError(RuntimeError):
@@ -20,16 +20,14 @@ class C2CError(RuntimeError):
 
 
 class C2CClient:
-    def __init__(self, config: OkxConfig, *, transport: Transport | None = None):
+    def __init__(self, config: OkxConfig):
         self.config = config
-        self.transport = transport or Transport(config.proxy)
-        # May be replaced (tests, custom openers); otherwise the transport
-        # decides between the configured proxy, discovery and direct access.
+        # May be replaced in tests; otherwise reuse the shared opener.
         self._opener_override = None
 
     @property
     def _opener(self):
-        return self._opener_override or self.transport.opener()
+        return self._opener_override or OPENER
 
     @_opener.setter
     def _opener(self, opener) -> None:
@@ -46,7 +44,6 @@ class C2CClient:
             with self._opener.open(request, timeout=self.config.timeout_seconds) as response:
                 result = json.loads(response.read().decode("utf-8"))
         except (HTTPError, URLError, TimeoutError, OSError, HTTPException, ValueError) as exc:
-            self.transport.mark_failure()
             raise C2CError(f"C2C 请求失败：{exc}") from exc
         if not isinstance(result, dict) or "code" not in result:
             raise C2CError("C2C 返回格式异常：缺少 code")

@@ -288,7 +288,7 @@ export function InstrumentManager({
           ) : null}
           {catalogStatus === "error" ? (
             <p className="text-muted instrument-catalog-note">
-              合约列表加载失败（检查 OKX 连接/代理），也可直接输入完整合约 ID。
+              合约列表加载失败（检查 OKX 连接），也可直接输入完整合约 ID。
             </p>
           ) : null}
           {catalogStatus === "idle" && catalogRows.length === 0 ? (
